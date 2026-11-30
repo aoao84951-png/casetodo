@@ -38,7 +38,9 @@ h1{font-size:16px;font-weight:700;margin:0;flex:1;white-space:nowrap}
 .search input{font-size:13.5px;color:var(--ink)}
 .back{margin:10px 18px 0;font-size:13px;color:var(--acc);font-weight:500}
 .new{margin:12px 18px 0;background:var(--fill);border-radius:10px;padding:9px 12px}
-.new .l1{display:flex;gap:8px;align-items:center}
+.new .l1{display:flex;gap:8px;align-items:flex-start}
+.new .bar{margin-top:4px}
+.new #aT{line-height:1.5}
 .new #aC{flex:none;width:5.8em;font-weight:700}
 .new .bar{width:1px;height:14px;background:var(--sep);flex:none}
 .new .more{display:none;margin-top:6px}
@@ -113,7 +115,7 @@ footer button:hover{color:var(--ink)}
   <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="검색" autocomplete="off"></label>
   <div id="back"></div>
   <form class="new" id="addForm" autocomplete="off">
-    <div class="l1"><input id="aC" list="clist" placeholder="의뢰인"><span class="bar"></span><input id="aT" placeholder="할 일 입력"></div>
+    <div class="l1"><input id="aC" list="clist" placeholder="의뢰인"><span class="bar"></span><textarea id="aT" rows="1" placeholder="할 일 입력"></textarea></div>
     <div class="more">
       <textarea id="aN" rows="1" placeholder="메모 (선택)"></textarea>
       <div class="opts" id="dues"><button type="button" data-d="0">오늘</button><button type="button" data-d="1">내일</button><button type="button" data-d="2">모레</button><input type="date" id="aD" aria-label="날짜"><button type="button" data-d="">기한 없음</button><span class="tip">Enter 추가</span></div>
@@ -199,7 +201,7 @@ function dueOpts(d){const q=[0,1,2].map(n=>`<button type="button" data-d="${n}" 
   return q+`<input type="date" class="e-d" value="${esc(d||'')}" aria-label="날짜">${d?'<button type="button" data-d="">기한 없음</button>':''}`}
 function itemHTML(i){
   if(ui.edit===i.id)return`<li class="ed" data-id="${esc(i.id)}"><button class="ck" data-a="tg" aria-label="완료"></button><div class="bd">
-    <div class="tx"><input class="e-t" value="${esc(i.t)}" placeholder="할 일"></div>
+    <div class="tx"><textarea class="e-t" rows="1" placeholder="할 일">${esc(i.t)}</textarea></div>
     <div class="memo"><textarea class="e-n" rows="1" placeholder="메모 추가">${esc(i.n||'')}</textarea></div>
     <div class="opts"><input class="cl e-c" list="clist" value="${esc(i.c)}" placeholder="의뢰인"><span class="dot"></span>${dueOpts(i.d)}<span class="sp"></span><button type="button" data-a="strike"><s>취소선</s></button><button type="button" class="del" data-a="del">삭제</button></div></div></li>`;
   const k=i.d?diff(i.d):null,dc=i.done?'':k<0?'over':k===0?'today':'';
@@ -241,14 +243,15 @@ function splitTag(t){const m=t.match(/^\s*\[([^\]]+)\]\s*(.*)$/s);return m?[m[1]
 function addItem(){let c=$('#aC').value.trim(),t=$('#aT').value;const[tc,tt]=splitTag(t);if(tc){c=tc;t=tt}else t=tt;if(!t)return;
   ensureClient(c);if(archived(c))clientOf(c).arch=false;
   S.items.push({id:uid(),c,t,n:$('#aN').value.trim(),d:ui.due||'',done:false,at:Date.now()});
-  $('#aT').value='';$('#aN').value='';grow($('#aN'));ui.due='';$('#aC').value=ui.f||c;commit();$('#aT').focus()}
+  $('#aT').value='';$('#aN').value='';grow($('#aT'));grow($('#aN'));ui.due='';$('#aC').value=ui.f||c;commit();$('#aT').focus()}
 $('#addForm').onsubmit=e=>{e.preventDefault();addItem()};
 const ent=e=>e.key==='Enter'&&!e.isComposing&&e.keyCode!==229;
 ['#aT','#aC'].forEach(k=>$(k).addEventListener('keydown',e=>{if(ent(e)){e.preventDefault();addItem()}}));
 $('#aN').addEventListener('keydown',e=>{if(ent(e)&&!e.shiftKey){e.preventDefault();addItem()}});
 $('#aN').oninput=e=>grow(e.target);
-$('#aT').addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();$('#aN').focus()}});
-$('#aT').oninput=()=>$('#addForm').classList.toggle('has',!!$('#aT').value);
+$('#aT').addEventListener('keydown',e=>{const t=e.target;if(e.key==='ArrowDown'&&t.selectionStart===t.value.length){e.preventDefault();$('#aN').focus()}});
+const oneLine=t=>{if(/\n/.test(t.value)){const p=t.selectionStart;t.value=t.value.replace(/\s*\n\s*/g,' ');t.setSelectionRange(p,p)}grow(t)};
+$('#aT').oninput=e=>{oneLine(e.target);$('#addForm').classList.toggle('has',!!e.target.value)};
 $('#dues').onclick=e=>{const b=e.target.closest('button');if(!b)return;ui.due=b.dataset.d===''?'':addDays(+b.dataset.d);render();$('#aT').focus()};
 $('#aD').onchange=e=>{ui.due=e.target.value;render()};
 $('#q').oninput=e=>{ui.q=e.target.value;render()};
@@ -262,7 +265,7 @@ function strike(el){const a=el.selectionStart,b=el.selectionEnd;if(a===b)return 
   const v=el.value,s=v.slice(a,b),r=/^~~.*~~$/s.test(s)?s.slice(2,-2):'~~'+s+'~~';el.value=v.slice(0,a)+r+v.slice(b);el.focus();el.setSelectionRange(a,a+r.length)}
 let lastTA=null;
 $('#list').addEventListener('focusin',e=>{if(e.target.matches('.e-t,.e-n'))lastTA=e.target});
-$('#list').addEventListener('input',e=>{if(e.target.matches('textarea'))grow(e.target)});
+$('#list').addEventListener('input',e=>{if(e.target.matches('.e-t'))oneLine(e.target);else if(e.target.matches('textarea'))grow(e.target)});
 $('#list').addEventListener('change',e=>{if(e.target.matches('.e-d')){const li=e.target.closest('.ed');li.querySelectorAll('[data-d]').forEach(b=>b.classList.remove('on'))}});
 $('#list').onclick=e=>{const f=e.target.closest('[data-f]');if(f)return setF(f.dataset.f);
   const li=e.target.closest('[data-id]'),id=li?.dataset.id,it=S.items.find(i=>i.id===id);
@@ -275,7 +278,7 @@ $('#list').onclick=e=>{const f=e.target.closest('[data-f]');if(f)return setF(f.d
 document.addEventListener('click',e=>{const o=document.querySelector('.ed');if(o&&!o.contains(e.target)&&!e.target.closest('.toast'))saveEdit(o)},true);
 const af=$('#addForm');af.addEventListener('focusin',()=>af.classList.add('open'));af.addEventListener('focusout',()=>setTimeout(()=>{if(!af.contains(document.activeElement))af.classList.remove('open')},300));
 $('#list').addEventListener('keydown',e=>{const li=e.target.closest('.ed');if(!li)return;
-  if(ent(e)&&(e.target.tagName==='INPUT'||!e.shiftKey)){e.preventDefault();saveEdit(li)}
+  if(ent(e)&&(e.target.tagName==='INPUT'||e.target.matches('.e-t')||!e.shiftKey)){e.preventDefault();saveEdit(li)}
   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();ui.edit=null;render()}
   if((e.metaKey||e.ctrlKey)&&e.shiftKey&&/^x$/i.test(e.key)&&e.target.matches('.e-t,.e-n')){e.preventDefault();strike(e.target)}});
 $('#tglDone').onclick=()=>{ui.showDone=!ui.showDone;try{localStorage.setItem(LS+'.ui',JSON.stringify({showDone:ui.showDone}))}catch(e){}render()};
