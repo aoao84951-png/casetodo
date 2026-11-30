@@ -19,6 +19,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 input,textarea{border:0;outline:0;background:none;padding:0;width:100%}
 textarea{resize:none;overflow:hidden;display:block}
 ::placeholder{color:var(--gray)}
+input::-webkit-calendar-picker-indicator{display:none!important}
 :focus-visible{outline:2px solid color-mix(in srgb,var(--acc) 60%,transparent);outline-offset:2px;border-radius:6px}
 input:focus-visible,textarea:focus-visible{outline:0}
 .wrap{max-width:720px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
@@ -40,13 +41,14 @@ h1{font-size:16px;font-weight:700;margin:0;flex:1;white-space:nowrap}
 .new{margin:12px 18px 0}
 .new .add{color:var(--acc);font-weight:500;font-size:13.5px;padding:3px 0}
 .new .add:hover{opacity:.8}
-.new .box{display:none;border-bottom:1.5px solid var(--acc);padding-bottom:9px}
-.new.open .add,.new.has .add{display:none}
-.new.open .box,.new.has .box{display:block}
-.new #aC{font-size:12px;font-weight:500;color:var(--acc);padding:2px 0 1px}
-.new #aT{font-size:14.5px;line-height:1.5}
-.new #aN{font-size:12.5px;color:var(--ink);margin-top:2px}
-.new .opts{margin-top:6px}
+.new .box{display:none;background:var(--fill);border-radius:10px;padding:9px 12px}
+.new.open .add{display:none}
+.new.open .box{display:block}
+.new .l1{display:flex;gap:8px;align-items:flex-start}
+.new #aC{flex:none;width:5.8em;font-weight:700}
+.new .bar{width:1px;height:14px;background:var(--sep);flex:none;margin-top:4px}
+.new #aT{line-height:1.5}
+.new #aN{font-size:13px;color:var(--ink);padding:3px 0;margin-top:6px}
 .new .tip{font-size:11.5px;color:var(--gray);margin-left:auto}
 .upd{margin:8px 18px 0;padding:8px 12px;border-radius:10px;background:var(--fill);font-size:12.5px;display:flex;gap:10px;align-items:center}
 .upd span{flex:1}
@@ -121,9 +123,8 @@ footer button:hover{color:var(--ink)}
   <form class="new" id="addForm" autocomplete="off">
     <button type="button" class="add" id="addBtn">+ 할 일 추가</button>
     <div class="box">
-      <input id="aC" list="clist" placeholder="의뢰인">
-      <textarea id="aT" rows="1" placeholder="할 일 입력"></textarea>
-      <textarea id="aN" rows="1" placeholder="메모"></textarea>
+      <div class="l1"><input id="aC" list="clist" placeholder="의뢰인"><span class="bar"></span><textarea id="aT" rows="1" placeholder="할 일 입력"></textarea></div>
+      <textarea id="aN" rows="1" placeholder="메모 (선택)"></textarea>
       <div class="opts" id="dues"><button type="button" data-d="0">오늘</button><button type="button" data-d="1">내일</button><button type="button" data-d="2">모레</button><span style="position:relative"><button type="button" id="aDb">날짜</button><input type="date" id="aD" tabindex="-1" aria-hidden="true" style="position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none"></span><button type="button" data-d="">기한 없음</button><span class="tip">Enter 추가 · Esc 닫기</span></div>
     </div>
   </form>
@@ -289,9 +290,14 @@ $('#list').onclick=e=>{const f=e.target.closest('[data-f]');if(f)return setF(f.d
   else if(k==='strike')strike(lastTA&&li.contains(lastTA)?lastTA:li.querySelector('.e-t'));
   else if(k==='del'&&it){const idx=S.items.indexOf(it);S.items.splice(idx,1);ui.edit=null;commit();toast('삭제했어요.',()=>{S.items.splice(idx,0,it);commit()})}};
 document.addEventListener('click',e=>{const o=document.querySelector('.ed');if(o&&!o.contains(e.target)&&!e.target.closest('.toast'))saveEdit(o)},true);
-const af=$('#addForm');af.addEventListener('focusin',()=>af.classList.add('open'));af.addEventListener('focusout',()=>setTimeout(()=>{if(!af.contains(document.activeElement))af.classList.remove('open')},200));
+const af=$('#addForm');
+const addEmpty=()=>!$('#aT').value.trim()&&!$('#aN').value.trim();
 function openAdd(){af.classList.add('open');const t=$('#aT');t.focus();t.setSelectionRange(t.value.length,t.value.length)}
-$('#addBtn').onclick=openAdd;
+function closeAdd(){if(!addEmpty())return false;af.classList.remove('open');ui.due='';if(af.contains(document.activeElement))document.activeElement.blur();render();return true}
+$('#addBtn').addEventListener('mousedown',e=>e.preventDefault());
+$('#addBtn').onclick=()=>setTimeout(openAdd,0);
+af.addEventListener('focusin',()=>af.classList.add('open'));
+document.addEventListener('mousedown',e=>{if(af.classList.contains('open')&&!af.contains(e.target)&&!e.target.closest('.panel,.toast'))closeAdd()});
 $('#list').addEventListener('keydown',e=>{const li=e.target.closest('.ed');if(!li)return;
   if(ent(e)&&(e.target.tagName==='INPUT'||e.target.matches('.e-t')||!e.shiftKey)){e.preventDefault();saveEdit(li)}
   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();ui.edit=null;render()}
@@ -335,7 +341,7 @@ $('#loginTgl').onclick=async()=>{if(!B)return;try{const on=await B.getLogin();$(
 $('#quitApp').onclick=()=>B&&B.quit();
 
 document.addEventListener('keydown',e=>{const typing=e.target.matches('input,textarea');
-  if(e.key==='Escape'){if(anyP()){closeP();return}if(e.target.closest?.('#addForm')){e.preventDefault();e.target.blur();if(!$('#aT').value&&!$('#aN').value){ui.due='';render()}return}if(e.target.id==='q'&&ui.q){ui.q='';e.target.value='';render();return}if(ui.f&&!typing){setF('');return}if(B&&!ui.edit){e.preventDefault();B.hide();return}}
+  if(e.key==='Escape'){if(anyP()){closeP();return}if(e.target.closest?.('#addForm')){e.preventDefault();if(!closeAdd())e.target.blur();return}if(e.target.id==='q'&&ui.q){ui.q='';e.target.value='';render();return}if(ui.f&&!typing){setF('');return}if(B&&!ui.edit){e.preventDefault();B.hide();return}}
   if(e.key==='/'&&!typing){e.preventDefault();$('#q').focus()}
   if((e.metaKey||e.ctrlKey)&&/^n$/i.test(e.key)&&!e.shiftKey){e.preventDefault();openAdd()}
   if(!typing&&!anyP()&&!ui.edit&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&(e.key.length===1||e.key==='Process'||e.keyCode===229)&&e.key!=='/'&&e.key!==' ')openAdd()});
@@ -355,7 +361,7 @@ if(B){
   B.onUpdate(info=>{upd=info;showUpd()});
   B.getVersion().then(v=>$('#verSt').textContent='현재 '+v).catch(()=>{});
   B.onArrow(x=>document.documentElement.style.setProperty('--ax',x+'px'));
-  B.onShown(()=>{if(!ui.edit&&!anyP())render();setTimeout(()=>{if(!ui.edit&&!anyP()&&af.classList.contains('has'))openAdd()},30)});
+  B.onShown(()=>{if(!ui.edit&&!anyP())render();setTimeout(()=>{if(!ui.edit&&!anyP()&&!addEmpty())openAdd()},30)});
 }else document.documentElement.classList.remove('pop');
 
 render();
