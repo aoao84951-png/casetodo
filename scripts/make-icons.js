@@ -1,37 +1,41 @@
 // 앱 아이콘과 메뉴바 아이콘 PNG를 만든다:  npm run icons
+// 모양: 동글 체크 (동그라미 + 체크)
 const { app, BrowserWindow } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
-const draw = `(${function (size, tray) {
-  const c = document.createElement('canvas'); c.width = c.height = size;
-  const x = c.getContext('2d'), s = size / 256;
-  if (!tray) {
-    x.fillStyle = '#ffffff'; x.shadowColor = 'rgba(0,0,0,.25)'; x.shadowBlur = 14 * s; x.shadowOffsetY = 5 * s;
-    x.beginPath(); x.roundRect(26 * s, 22 * s, 204 * s, 204 * s, 46 * s); x.fill(); x.shadowColor = 'transparent';
-  }
-  x.lineCap = 'round';
-  const rows = tray ? [[58, 1], [128, 0], [198, 0]] : [[78, 1], [126, 0], [174, 0]];
-  const cx = tray ? 50 : 82, r = tray ? 21 : 16, lw = tray ? 20 : 11, x1 = tray ? 108 : 120, x2 = tray ? 236 : 184;
-  rows.forEach(([y, d]) => {
-    x.strokeStyle = x.fillStyle = tray ? '#000' : '#f0961c'; x.lineWidth = lw * s;
-    x.beginPath(); x.arc(cx * s, y * s, r * s, 0, 7); d ? x.fill() : x.stroke();
-    x.strokeStyle = tray ? '#000' : '#c7c7cc'; x.beginPath(); x.moveTo(x1 * s, y * s); x.lineTo(x2 * s, y * s); x.stroke();
-  });
-  return c.toDataURL('image/png');
-}})`;
+// 메뉴바용: 검정 + 투명 (macOS가 밝기에 맞춰 자동으로 색을 바꾼다)
+const TRAY = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="8.6" fill="none" stroke="#000" stroke-width="2"/>
+  <path d="M8.2 12.3l2.6 2.6 5-5.2" fill="none" stroke="#000" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
+
+// 앱 아이콘: 흰 둥근 네모 위에 주황 동그라미와 흰 체크
+const APP = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="18" stdDeviation="24" flood-color="#000" flood-opacity=".22"/></filter></defs>
+  <rect x="100" y="90" width="824" height="824" rx="185" fill="#fff" filter="url(#sh)"/>
+  <circle cx="512" cy="502" r="250" fill="#f0961c"/>
+  <path d="M402 509l78 78 150-156" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
+
+const render = (svg, size) => `new Promise((ok) => {
+  const img = new Image();
+  img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = ${size};
+    c.getContext('2d').drawImage(img, 0, 0, ${size}, ${size}); ok(c.toDataURL('image/png')); };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(${JSON.stringify(svg)});
+})`;
 
 app.whenReady().then(async () => {
   const w = new BrowserWindow({ show: false });
   await w.loadURL('data:text/html,<html></html>');
   const root = path.join(__dirname, '..');
   const out = [
-    ['build/icon.png', 1024, false],
-    ['assets/trayTemplate.png', 18, true],
-    ['assets/trayTemplate@2x.png', 36, true]
+    ['build/icon.png', APP, 1024],
+    ['assets/trayTemplate.png', TRAY, 18],
+    ['assets/trayTemplate@2x.png', TRAY, 36]
   ];
-  for (const [file, size, tray] of out) {
-    const url = await w.webContents.executeJavaScript(`${draw}(${size}, ${tray})`);
+  for (const [file, svg, size] of out) {
+    const url = await w.webContents.executeJavaScript(render(svg, size));
     fs.writeFileSync(path.join(root, file), Buffer.from(url.split(',')[1], 'base64'));
     console.log('wrote', file);
   }
