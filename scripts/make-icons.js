@@ -9,6 +9,15 @@ const TRAY = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
   <circle cx="12" cy="12" r="9.2" fill="#f0961c"/>
   <path d="M8.2 12.3l2.6 2.6 5-5.2" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`;
+// 기한이 오늘이거나 지난 할 일이 있을 때: 오른쪽 위에 빨간 점 (주변은 살짝 비워서 떨어져 보이게)
+const TRAY_DOT = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <defs><mask id="m"><rect width="24" height="24" fill="#fff"/><circle cx="19.4" cy="4.6" r="5" fill="#000"/></mask></defs>
+  <g mask="url(#m)">
+    <circle cx="12" cy="12" r="9.2" fill="#f0961c"/>
+    <path d="M8.2 12.3l2.6 2.6 5-5.2" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <circle cx="19.4" cy="4.6" r="3.5" fill="#ff3b30"/>
+</svg>`;
 
 // 앱 아이콘: 흰 둥근 네모 위에 주황 동그라미와 흰 체크
 const APP = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
@@ -32,7 +41,9 @@ app.whenReady().then(async () => {
   const out = [
     ['build/icon.png', APP, 1024],
     ['assets/tray.png', TRAY, 18],
-    ['assets/tray@2x.png', TRAY, 36]
+    ['assets/tray@2x.png', TRAY, 36],
+    ['assets/trayDot.png', TRAY_DOT, 18],
+    ['assets/trayDot@2x.png', TRAY_DOT, 36]
   ];
   for (const [file, svg, size] of out) {
     const url = await w.webContents.executeJavaScript(render(svg, size));

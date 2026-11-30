@@ -83,9 +83,11 @@ function toggle(fromTray) {
 
 /* ---------- 메뉴바 아이콘 ---------- */
 // 색이 들어간 아이콘(주황 동그라미 + 흰 체크). 템플릿이 아니라서 색이 그대로 보인다.
-function trayIcon() {
-  return nativeImage.createFromPath(path.join(__dirname, 'assets', 'tray.png'));
+// dot: 기한이 오늘이거나 지난 할 일이 있으면 빨간 점이 붙은 아이콘
+function trayIcon(dot) {
+  return nativeImage.createFromPath(path.join(__dirname, 'assets', dot ? 'trayDot.png' : 'tray.png'));
 }
+let trayDot = false;
 
 function trayMenu() {
   return Menu.buildFromTemplate([
@@ -128,7 +130,7 @@ ipcMain.on('store:save', (e, json) => {
 });
 ipcMain.on('tray:update', (_e, { hot, open }) => {
   if (!tray) return;
-  tray.setTitle(hot ? String(hot) : '', { fontType: 'monospacedDigit' });
+  if (trayDot !== !!hot) { trayDot = !!hot; tray.setImage(trayIcon(trayDot)); }
   tray.setToolTip(`남은 할 일 ${open}개, 오늘까지 ${hot}개`);
 });
 ipcMain.on('win:hide', () => hide());
