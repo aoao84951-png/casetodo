@@ -1,4 +1,4 @@
-# 사건 할 일
+# 할 일
 
 의뢰인별로 묶어 보는 맥 메뉴바 할 일 앱입니다. 메뉴바 아이콘을 누르면 아이콘 바로 아래에 작은 창이 열리고, 다른 곳을 클릭하면 닫힙니다. 독(Dock)에는 나타나지 않습니다.
 
@@ -10,9 +10,9 @@
 
 ## 설치
 
-1. [Releases](../../releases/latest) 에서 M1/M2/M3/M4 맥은 `CaseTodo-x.y.z-arm64.dmg`, 인텔 맥은 `CaseTodo-x.y.z-x64.dmg` 를 내려받습니다.
-2. dmg를 열고 **CaseTodo** 를 Applications 폴더로 끌어다 놓습니다.
-3. Applications 폴더에서 **CaseTodo** 를 실행합니다. 메뉴바에 아이콘이 생깁니다.
+1. [Releases](../../releases/latest) 에서 M1/M2/M3/M4 맥은 `Todo-x.y.z-arm64.dmg`, 인텔 맥은 `Todo-x.y.z-x64.dmg` 를 내려받습니다.
+2. dmg를 열고 **Todo** 를 Applications 폴더로 끌어다 놓습니다.
+3. Applications 폴더에서 **Todo**(할 일) 를 실행합니다. 메뉴바에 아이콘이 생깁니다.
 
 ### 처음 실행할 때
 
@@ -22,7 +22,7 @@
 - **"손상되었기 때문에 열 수 없습니다"** 가 나오면: 터미널에서 아래 명령을 한 번 실행한 뒤 다시 엽니다.
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/CaseTodo.app
+xattr -dr com.apple.quarantine /Applications/Todo.app
 ```
 
 ### 로그인할 때 자동으로 켜기

@@ -20,7 +20,7 @@ const run = (cmd, args) => new Promise((res, rej) => execFile(cmd, args, (err) =
 /** 새 버전이 있으면 { version }, 없으면 {} 를 돌려준다. 네트워크 오류는 throw. */
 async function check() {
   const r = await net.fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
-    headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'CaseTodo-updater' }
+    headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Todo-updater' }
   });
   if (r.status === 404) return {}; // 아직 릴리스가 없음
   if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -60,14 +60,17 @@ async function install() {
     fs.writeFileSync(script, [
       '#!/bin/sh',
       'PID="$1"; OLD="$2"; NEW="$3"; BAK="$4"',
+      '# 새 앱은 새 이름으로(예: Todo.app) 같은 폴더에 놓는다',
+      'TARGET="$(dirname "$OLD")/$(basename "$NEW")"',
       'while kill -0 "$PID" 2>/dev/null; do sleep 0.2; done',
       'mv "$OLD" "$BAK" || { open "$OLD"; exit 1; }',
-      'if /usr/bin/ditto "$NEW" "$OLD"; then',
-      '  xattr -dr com.apple.quarantine "$OLD" 2>/dev/null',
+      'if [ "$TARGET" != "$OLD" ] && [ -e "$TARGET" ]; then mv "$TARGET" "$BAK.other"; fi',
+      'if /usr/bin/ditto "$NEW" "$TARGET"; then',
+      '  xattr -dr com.apple.quarantine "$TARGET" 2>/dev/null',
       'else',
-      '  rm -rf "$OLD"; mv "$BAK" "$OLD"',
+      '  rm -rf "$TARGET"; mv "$BAK" "$OLD"; TARGET="$OLD"',
       'fi',
-      'open "$OLD"',
+      'open "$TARGET"',
       ''
     ].join('\n'));
     spawn('/bin/sh', [script, String(process.pid), appPath, newApp, path.join(dir, 'old.app')], { detached: true, stdio: 'ignore' }).unref();

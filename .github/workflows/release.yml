@@ -29,5 +29,5 @@ jobs:
             dist/*.zip
           body: |
             ## 설치
-            1. 아래 `.dmg` 파일을 내려받아 열고, **CaseTodo**를 Applications 폴더로 끌어다 놓으세요.
+            1. 아래 `.dmg` 파일을 내려받아 열고, **Todo**(할 일)를 Applications 폴더로 끌어다 놓으세요.
             2. 처음 실행할 때 "확인되지 않은 개발자" 경고가 나오면 README의 *처음 실행할 때* 항목을 따라 주세요.

@@ -1,4 +1,4 @@
-// 사건 할 일 — 메뉴바 앱 (Electron 메인 프로세스)
+// 할 일 — 메뉴바 앱 (Electron 메인 프로세스)
 const { app, BrowserWindow, Tray, Menu, ipcMain, globalShortcut, screen, nativeImage, dialog, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');
@@ -11,8 +11,9 @@ let win = null, tray = null;
 let lastHide = 0;   // 트레이 클릭 직전 blur로 숨겨진 경우 다시 열리지 않게
 let busy = false;   // 파일 대화상자가 떠 있는 동안 blur로 숨기지 않기
 
+// 데이터 폴더는 앱 이름이 바뀌어도 그대로 (~/Library/Application Support/CaseTodo)
 // 개발용: 다른 데이터 폴더로 띄우기 (CASETODO_DATA=/tmp/x npm start)
-if (process.env.CASETODO_DATA) app.setPath('userData', process.env.CASETODO_DATA);
+app.setPath('userData', process.env.CASETODO_DATA || path.join(app.getPath('appData'), 'CaseTodo'));
 if (!app.requestSingleInstanceLock()) app.quit();
 
 /* ---------- 데이터 파일 ---------- */
@@ -103,7 +104,7 @@ function trayMenu() {
 
 function createTray() {
   tray = new Tray(trayIcon());
-  tray.setToolTip('사건 할 일');
+  tray.setToolTip('할 일');
   tray.on('click', () => toggle(true));
   tray.on('right-click', () => { hide(); tray.popUpContextMenu(trayMenu()); });
 }
@@ -111,7 +112,7 @@ function createTray() {
 /* ---------- 앱 메뉴 (⌘C/⌘V/⌘Z 등이 동작하도록) ---------- */
 function appMenu() {
   Menu.setApplicationMenu(Menu.buildFromTemplate([
-    { label: app.name, submenu: [{ role: 'about', label: '사건 할 일에 관하여' }, { type: 'separator' }, { role: 'quit', label: '종료' }] },
+    { label: app.name, submenu: [{ role: 'about', label: '할 일에 관하여' }, { type: 'separator' }, { role: 'quit', label: '종료' }] },
     { label: '편집', submenu: [
       { role: 'undo', label: '실행 취소' }, { role: 'redo', label: '다시 실행' }, { type: 'separator' },
       { role: 'cut', label: '잘라내기' }, { role: 'copy', label: '복사' }, { role: 'paste', label: '붙여넣기' },
@@ -144,7 +145,7 @@ ipcMain.handle('backup:export', async (_e, json) => {
   try {
     const d = new Date(), p = (n) => String(n).padStart(2, '0');
     const { canceled, filePath } = await dialog.showSaveDialog(win, {
-      defaultPath: path.join(app.getPath('documents'), `사건할일-백업-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}.json`),
+      defaultPath: path.join(app.getPath('documents'), `할일-백업-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}.json`),
       filters: [{ name: 'JSON', extensions: ['json'] }]
     });
     if (canceled || !filePath) return false;
@@ -165,7 +166,9 @@ ipcMain.handle('backup:import', async () => {
 app.on('second-instance', () => show());
 app.whenReady().then(() => {
   if (app.dock) app.dock.hide();
-  app.setAboutPanelOptions({ applicationName: '사건 할 일', applicationVersion: app.getVersion() });
+  // 앱 이름(위치)이 바뀌었을 수 있으니 자동 실행 등록을 지금 위치로 갱신
+  try { if (app.isPackaged && app.getLoginItemSettings().openAtLogin) app.setLoginItemSettings({ openAtLogin: true }); } catch (e) {}
+  app.setAboutPanelOptions({ applicationName: '할 일', applicationVersion: app.getVersion() });
   appMenu();
   createWindow();
   createTray();
