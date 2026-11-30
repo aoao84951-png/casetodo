@@ -58,7 +58,7 @@ function hide() {
   if (win && win.isVisible()) { win.hide(); lastHide = Date.now(); }
 }
 
-function show() {
+function show(quick) {
   const tb = tray.getBounds();
   const cx = tb.width ? tb.x + tb.width / 2 : screen.getCursorScreenPoint().x;
   const disp = screen.getDisplayNearestPoint({ x: Math.round(cx), y: tb.y || 0 });
@@ -69,13 +69,13 @@ function show() {
   app.focus({ steal: true });
   win.show();
   win.focus();
-  win.webContents.send('shown');
+  win.webContents.send('shown', !!quick);
 }
 
 function toggle(fromTray) {
   if (win.isVisible() && win.isFocused()) return hide();
   if (fromTray && Date.now() - lastHide < 300) return; // 방금 닫힌 클릭
-  show();
+  show(!fromTray); // 단축키로 열면 바로 입력
 }
 
 /* ---------- 메뉴바 아이콘 ---------- */

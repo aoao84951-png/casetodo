@@ -12,7 +12,7 @@
 --ink:light-dark(#1c1917,#f3f1ee);--gray:light-dark(#a8a29e,#8f8984);--acc:#f0961c;--red:light-dark(#e5484d,#ff6b6b)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 -apple-system,"Apple SD Gothic Neo",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;user-select:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:13.5px/1.45 -apple-system,"Apple SD Gothic Neo",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;user-select:none}
 .bd,.memo,.tx,input,textarea{user-select:text}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
@@ -28,53 +28,70 @@ html.pop,html.pop body{background:transparent;overflow:hidden}
 html.pop .wrap{margin:9px 7px 7px;height:calc(100vh - 16px);min-height:0;overflow:auto;background:var(--bg);border-radius:12px;box-shadow:0 0 0 .5px rgb(0 0 0/.18),0 6px 18px rgb(0 0 0/.18);max-width:none;position:relative}
 html.pop body::before{content:"";position:fixed;top:3px;left:var(--ax,50%);width:14px;height:14px;background:var(--bg);transform:translateX(-50%) rotate(45deg);border-radius:2px;box-shadow:-.5px -.5px 0 rgb(0 0 0/.15);z-index:1}
 html.pop header{border-radius:12px 12px 0 0}
-h1{font-size:16px;font-weight:700;margin:0;flex:1;white-space:nowrap}
-#cnt{font-size:13px;color:var(--gray);white-space:nowrap}
+.wrap::-webkit-scrollbar{width:9px}.wrap::-webkit-scrollbar-track{background:transparent}.wrap::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ink) 18%,transparent);border-radius:9px;border:3px solid transparent;background-clip:content-box}
+h1{font-size:15px;font-weight:700;margin:0;flex:1;white-space:nowrap}
+#cnt{font-size:12px;color:var(--gray);white-space:nowrap}
 .warn{font-size:12px;color:var(--red);white-space:nowrap}
 .ib{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:var(--gray)}
 .ib:hover{background:var(--fill);color:var(--ink)}
 .ib svg{width:17px;height:17px}
 .search{margin:4px 18px 0;display:flex;align-items:center;gap:7px;height:30px;color:var(--gray);border-bottom:1px solid var(--sep)}
 .search svg{width:14px;height:14px;flex:none}
-.search input{font-size:13.5px;color:var(--ink)}
+.search input{font-size:13px;color:var(--ink)}
 .back{margin:10px 18px 0;font-size:13px;color:var(--acc);font-weight:500}
-.new{margin:12px 18px 0}
-.new .add{color:var(--acc);font-weight:500;font-size:13.5px;padding:3px 0}
+.new{margin:10px 18px 0}
+.new .add{color:var(--acc);font-weight:500;font-size:13px;padding:3px 0}
 .new .add:hover{opacity:.8}
-.new .box{display:none;background:var(--fill);border-radius:10px;padding:9px 12px}
+.new .box{display:none;background:var(--bg);border:1px solid var(--sep);border-radius:10px;padding:10px 12px 8px;box-shadow:0 1px 4px rgb(0 0 0/.05);transition:border-color .15s}
+.new .box:focus-within{border-color:color-mix(in srgb,var(--acc) 55%,var(--sep))}
 .new.open .add{display:none}
 .new.open .box{display:block}
-.new .l1{display:flex;gap:8px;align-items:flex-start}
-.new #aC{flex:none;width:5.8em;font-weight:700}
-.new .bar{width:1px;height:14px;background:var(--sep);flex:none;margin-top:4px}
-.new #aT{line-height:1.5}
-.new #aN{font-size:13px;color:var(--ink);padding:3px 0;margin-top:6px}
-.new .tip{font-size:11.5px;color:var(--gray);margin-left:auto}
+.new #aT{font-size:13.5px;line-height:1.45}
+.new #aN{font-size:12px;color:var(--ink);margin-top:3px}
+.new .tb{display:flex;align-items:center;gap:6px;margin-top:9px;padding-top:8px;border-top:1px solid var(--sep)}
+.chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:6px;background:var(--fill);font-size:11.5px;color:var(--gray);cursor:pointer;white-space:nowrap}
+.chip svg{width:12px;height:12px;flex:none}
+.chip input{font-size:11.5px;color:var(--ink);font-weight:500;width:3.2em;cursor:text}
+.chip input::placeholder{font-weight:400}
+.chip.on{color:var(--acc);font-weight:500}
+.chip:hover{color:var(--ink)}.chip.on:hover{color:var(--acc)}
+.dw{position:relative}
+.dmenu{display:none;position:absolute;left:0;top:27px;z-index:10;min-width:120px;background:var(--bg);border:1px solid var(--sep);border-radius:8px;box-shadow:0 6px 18px rgb(0 0 0/.12);padding:4px}
+.dmenu.on{display:block}
+.dmenu button{display:block;width:100%;text-align:left;padding:5px 9px;border-radius:5px;font-size:12px;color:var(--ink)}
+.dmenu button:hover{background:var(--fill)}
+.dmenu button.on{color:var(--acc);font-weight:700}
+.dmenu .ln{height:1px;background:var(--sep);margin:3px 0}
+.go{margin-left:auto;height:22px;padding:0 10px;border-radius:6px;background:var(--acc);color:#fff;font-size:11.5px;font-weight:700;transition:opacity .15s}
+.go.off{opacity:.35;cursor:default}
 .upd{margin:8px 18px 0;padding:8px 12px;border-radius:10px;background:var(--fill);font-size:12.5px;display:flex;gap:10px;align-items:center}
 .upd span{flex:1}
 .upd button{color:var(--acc);font-weight:700}
 main{flex:1;padding:4px 0 16px}
-.sec{padding:0 18px;margin-top:18px}
-.sh{display:flex;align-items:baseline;gap:6px;margin-bottom:2px}
+.sec{padding:0 18px;margin-top:14px}
+.sh{display:flex;align-items:baseline;gap:6px;margin-bottom:1px}
+.sh b{font-size:13px;font-weight:700}
 .sh button{font-size:14.5px;font-weight:700;color:var(--ink);text-align:left}
 .sh button:hover{color:var(--acc)}
-.sh span{font-size:12px;color:var(--gray)}
+.sh span{font-size:11.5px;color:var(--gray)}
 ul{list-style:none;margin:0;padding:0}
-li{display:flex;gap:11px;align-items:flex-start;padding:6px 0}
-.ck{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--acc);margin-top:1px;transition:background .15s}
+li{display:flex;gap:9px;align-items:flex-start;padding:5px 0}
+li+li{border-top:1px solid var(--sep)}
+li.ed,li.ed+li{border-top-color:transparent}
+.ck{flex:none;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--acc);margin-top:2px;transition:background .15s}
 .ck:hover{background:color-mix(in srgb,var(--acc) 15%,transparent)}
 .done .ck{background:var(--acc)}
-.bd{flex:1;cursor:text;min-height:22px}
+.bd{flex:1;cursor:text;min-height:20px}
 .tx{overflow-wrap:anywhere}
 .tx s{color:var(--gray)}
 .done .tx{text-decoration:line-through;color:var(--gray)}
-.memo{font-size:12.5px;color:var(--gray);white-space:pre-wrap;overflow-wrap:anywhere;margin-top:1px}
-.sub{font-size:12.5px;color:var(--gray);margin-top:1px}
+.memo{font-size:12px;color:var(--gray);white-space:pre-wrap;overflow-wrap:anywhere;margin-top:1px}
+.sub{font-size:11.5px;color:var(--gray);margin-top:1px}
 .sub.today{color:var(--acc)}.sub.over{color:var(--red)}
 .ed{background:var(--fill);border-radius:10px;padding:8px 10px;margin:2px -10px}
 .ed .bd{cursor:auto}
-.ed .memo textarea{font-size:12.5px;color:var(--ink);line-height:1.5}
-.opts{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:8px;font-size:12.5px;color:var(--gray)}
+.ed .memo textarea{font-size:12px;color:var(--ink);line-height:1.5}
+.opts{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:8px;font-size:12px;color:var(--gray)}
 .opts input.cl{width:6.5em;font-size:12.5px;color:var(--ink);font-weight:500}
 .opts button{color:var(--gray)}
 .opts button:hover{color:var(--ink)}
@@ -123,9 +140,14 @@ footer button:hover{color:var(--ink)}
   <form class="new" id="addForm" autocomplete="off">
     <button type="button" class="add" id="addBtn">+ 할 일 추가</button>
     <div class="box">
-      <div class="l1"><input id="aC" list="clist" placeholder="의뢰인"><span class="bar"></span><textarea id="aT" rows="1" placeholder="할 일 입력"></textarea></div>
-      <textarea id="aN" rows="1" placeholder="메모 (선택)"></textarea>
-      <div class="opts" id="dues"><button type="button" data-d="0">오늘</button><button type="button" data-d="1">내일</button><button type="button" data-d="2">모레</button><span style="position:relative"><button type="button" id="aDb">날짜</button><input type="date" id="aD" tabindex="-1" aria-hidden="true" style="position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none"></span><button type="button" data-d="">기한 없음</button><span class="tip">Enter 추가 · Esc 닫기</span></div>
+      <textarea id="aT" rows="1" placeholder="할 일"></textarea>
+      <textarea id="aN" rows="1" placeholder="메모"></textarea>
+      <div class="tb">
+        <label class="chip" id="cChip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><input id="aC" list="clist" placeholder="의뢰인"></label>
+        <span class="dw"><button type="button" class="chip" id="dChip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="dLab">기한</span></button>
+          <div class="dmenu" id="dues"><button type="button" data-d="0">오늘</button><button type="button" data-d="1">내일</button><button type="button" data-d="2">모레</button><span style="position:relative;display:block"><button type="button" id="aDb">날짜 고르기…</button><input type="date" id="aD" tabindex="-1" aria-hidden="true" style="position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none"></span><div class="ln"></div><button type="button" data-d="">기한 없음</button></div></span>
+        <button type="submit" class="go off" id="goBtn">추가 ↵</button>
+      </div>
     </div>
   </form>
   <main id="list"></main>
@@ -144,7 +166,7 @@ footer button:hover{color:var(--ink)}
   <button class="mi" id="loginTgl">로그인 시 자동 실행 <span class="r" id="loginSt"></span></button>
   <div class="msep"></div>
   <button class="mi" id="quitApp">앱 종료</button>
-  <div class="keys">⌥⇧Space 어디서든 열고 닫기 · / 검색 · ⌘N 또는 바로 타자 치면 새 할 일 · Esc 닫기<br>편집 중 글자를 선택하고 ⌘⇧X 누르면 그 부분만 취소선<br>메뉴바 아이콘을 오른쪽 클릭하면 앱 메뉴가 나와요.</div>
+  <div class="keys">⌥⇧Space 어디서든 바로 할 일 적기 · / 검색 · ⌘N 또는 바로 타자 치면 새 할 일 · Esc 닫기<br>편집 중 글자를 선택하고 ⌘⇧X 누르면 그 부분만 취소선<br>메뉴바 아이콘을 오른쪽 클릭하면 앱 메뉴가 나와요.</div>
 </div></div>
 
 <div class="panel" id="pClients" hidden><div class="sheet">
@@ -233,7 +255,7 @@ function render(){
   else{const g=new Map();for(const i of vs){const k=i.c||'';if(!g.has(k))g.set(k,[]);g.get(k).push(i)}
     const keys=[...g.keys()].sort((a,b)=>{const A=g.get(a),B=g.get(b);return(A.every(i=>i.done)-B.every(i=>i.done))||(B.some(isHot)-A.some(isHot))||(!a)-(!b)||a.localeCompare(b,'ko')});
     html=keys.map(k=>{const l=g.get(k),o=l.filter(i=>!i.done).length;
-      return`<section class="sec"><div class="sh">${k?`<button data-f="${esc(k)}">${esc(k)}</button>`:'<button disabled style="color:var(--gray)">의뢰인 없음</button>'}<span>${o?o+'개':'완료'}</span></div><ul>${l.map(itemHTML).join('')}</ul></section>`}).join('')}
+      return`<section class="sec"><div class="sh">${k?`<b>${esc(k)}</b>`:'<b style="color:var(--gray)">기타</b>'}<span>${o?o+'개':'완료'}</span></div><ul>${l.map(itemHTML).join('')}</ul></section>`}).join('')}
   $('#list').innerHTML=html;
   $('#list').querySelectorAll('textarea').forEach(grow);
   const dn=S.items.filter(i=>i.done).length;
@@ -241,7 +263,7 @@ function render(){
   $('#tglDone').hidden=!dn;$('#clearDone').hidden=!dn||!ui.showDone;
   document.querySelectorAll('#dues button').forEach(b=>b.classList.toggle('on',b.dataset.d===''?false:ui.due===addDays(+b.dataset.d)));
   $('#dues [data-d=""]').hidden=!ui.due;
-  const custom=ui.due&&![0,1,2].some(n=>addDays(n)===ui.due);$('#aD').value=custom?ui.due:'';$('#aDb').textContent=custom?dueLabel(ui.due):'날짜';$('#aDb').classList.toggle('on',!!custom);
+  const custom=ui.due&&![0,1,2].some(n=>addDays(n)===ui.due);$('#aD').value=custom?ui.due:'';$('#aDb').classList.toggle('on',!!custom);$('#dLab').textContent=ui.due?dueLabel(ui.due):'기한';$('#dChip').classList.toggle('on',!!ui.due);syncAdd();
   $('#addForm').classList.toggle('has',!!($('#aT').value||$('#aN').value||ui.due));
   if(ui.edit&&!document.activeElement?.closest?.('.ed')){const e=document.querySelector('.ed .e-t');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}
   const sig=open.length+'/'+hot;if(B&&sig!==lastSig){lastSig=sig;B.setTray({open:open.length,hot})}
@@ -255,7 +277,7 @@ function splitTag(t){const m=t.match(/^\s*\[([^\]]+)\]\s*(.*)$/s);return m?[m[1]
 function addItem(){let c=$('#aC').value.trim(),t=$('#aT').value;const[tc,tt]=splitTag(t);if(tc){c=tc;t=tt}else t=tt;if(!t)return;
   ensureClient(c);if(archived(c))clientOf(c).arch=false;
   S.items.push({id:uid(),c,t,n:$('#aN').value.trim(),d:ui.due||'',done:false,at:Date.now()});
-  $('#aT').value='';$('#aN').value='';grow($('#aT'));grow($('#aN'));ui.due='';$('#aC').value=ui.f||c;commit();$('#aT').focus()}
+  $('#aT').value='';$('#aN').value='';grow($('#aT'));grow($('#aN'));syncAdd();ui.due='';$('#aC').value=ui.f||c;commit();$('#aT').focus()}
 $('#addForm').onsubmit=e=>{e.preventDefault();addItem()};
 const ent=e=>e.key==='Enter'&&!e.isComposing&&e.keyCode!==229;
 ['#aT','#aC'].forEach(k=>$(k).addEventListener('keydown',e=>{if(ent(e)){e.preventDefault();addItem()}}));
@@ -263,10 +285,14 @@ $('#aN').addEventListener('keydown',e=>{if(ent(e)&&!e.shiftKey){e.preventDefault
 $('#aN').oninput=e=>grow(e.target);
 $('#aT').addEventListener('keydown',e=>{const t=e.target;if(e.key==='ArrowDown'&&t.selectionStart===t.value.length){e.preventDefault();$('#aN').focus()}});
 const oneLine=t=>{if(/\n/.test(t.value)){const p=t.selectionStart;t.value=t.value.replace(/\s*\n\s*/g,' ');t.setSelectionRange(p,p)}grow(t)};
-$('#aT').oninput=e=>{oneLine(e.target);$('#addForm').classList.toggle('has',!!e.target.value)};
+function fitC(){const c=$('#aC');c.style.width=Math.max(3.2,[...c.value].reduce((w,ch)=>w+(/[\u3131-\uD7A3]/.test(ch)?1:.6),0)+.4)+'em'}
+function syncAdd(){$('#goBtn').classList.toggle('off',!$('#aT').value.trim());fitC()}
+$('#aC').addEventListener('input',fitC);
+$('#aT').oninput=e=>{oneLine(e.target);syncAdd()};
+const dm=$('#dues');$('#dChip').onclick=()=>dm.classList.toggle('on');
 $('#aDb').onclick=e=>{e.stopPropagation();try{$('#aD').showPicker()}catch(x){$('#aD').focus()}};
-$('#dues').onclick=e=>{const b=e.target.closest('button');if(!b||!('d' in b.dataset))return;ui.due=b.dataset.d===''?'':addDays(+b.dataset.d);render();$('#aT').focus()};
-$('#aD').onchange=e=>{ui.due=e.target.value;render();$('#aT').focus()};
+$('#dues').onclick=e=>{const b=e.target.closest('button');if(!b||!('d' in b.dataset))return;ui.due=b.dataset.d===''?'':addDays(+b.dataset.d);dm.classList.remove('on');render();$('#aT').focus()};
+$('#aD').onchange=e=>{ui.due=e.target.value;dm.classList.remove('on');render();$('#aT').focus()};
 $('#q').oninput=e=>{ui.q=e.target.value;render()};
 function setF(f){ui.f=f;ui.edit=null;$('#aC').value=f;render();$('#wrap').scrollTop=0}
 $('#back').onclick=()=>setF('');
@@ -297,7 +323,7 @@ function closeAdd(){if(!addEmpty())return false;af.classList.remove('open');ui.d
 $('#addBtn').addEventListener('mousedown',e=>e.preventDefault());
 $('#addBtn').onclick=()=>setTimeout(openAdd,0);
 af.addEventListener('focusin',()=>af.classList.add('open'));
-document.addEventListener('mousedown',e=>{if(af.classList.contains('open')&&!af.contains(e.target)&&!e.target.closest('.panel,.toast'))closeAdd()});
+document.addEventListener('mousedown',e=>{if(!e.target.closest('.dw'))dm.classList.remove('on');if(af.classList.contains('open')&&!af.contains(e.target)&&!e.target.closest('.panel,.toast'))closeAdd()});
 $('#list').addEventListener('keydown',e=>{const li=e.target.closest('.ed');if(!li)return;
   if(ent(e)&&(e.target.tagName==='INPUT'||e.target.matches('.e-t')||!e.shiftKey)){e.preventDefault();saveEdit(li)}
   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();ui.edit=null;render()}
@@ -341,7 +367,7 @@ $('#loginTgl').onclick=async()=>{if(!B)return;try{const on=await B.getLogin();$(
 $('#quitApp').onclick=()=>B&&B.quit();
 
 document.addEventListener('keydown',e=>{const typing=e.target.matches('input,textarea');
-  if(e.key==='Escape'){if(anyP()){closeP();return}if(e.target.closest?.('#addForm')){e.preventDefault();if(!closeAdd())e.target.blur();return}if(e.target.id==='q'&&ui.q){ui.q='';e.target.value='';render();return}if(ui.f&&!typing){setF('');return}if(B&&!ui.edit){e.preventDefault();B.hide();return}}
+  if(e.key==='Escape'){if(anyP()){closeP();return}if(dm.classList.contains('on')){dm.classList.remove('on');return}if(e.target.closest?.('#addForm')){e.preventDefault();if(!closeAdd())e.target.blur();return}if(e.target.id==='q'&&ui.q){ui.q='';e.target.value='';render();return}if(ui.f&&!typing){setF('');return}if(B&&!ui.edit){e.preventDefault();B.hide();return}}
   if(e.key==='/'&&!typing){e.preventDefault();$('#q').focus()}
   if((e.metaKey||e.ctrlKey)&&/^n$/i.test(e.key)&&!e.shiftKey){e.preventDefault();openAdd()}
   if(!typing&&!anyP()&&!ui.edit&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&(e.key.length===1||e.key==='Process'||e.keyCode===229)&&e.key!=='/'&&e.key!==' ')openAdd()});
@@ -361,7 +387,7 @@ if(B){
   B.onUpdate(info=>{upd=info;showUpd()});
   B.getVersion().then(v=>$('#verSt').textContent='현재 '+v).catch(()=>{});
   B.onArrow(x=>document.documentElement.style.setProperty('--ax',x+'px'));
-  B.onShown(()=>{if(!ui.edit&&!anyP())render();setTimeout(()=>{if(!ui.edit&&!anyP()&&!addEmpty())openAdd()},30)});
+  B.onShown(quick=>{if(!ui.edit&&!anyP())render();setTimeout(()=>{if(!ui.edit&&!anyP()&&(quick||!addEmpty()))openAdd()},30)});
 }else document.documentElement.classList.remove('pop');
 
 render();

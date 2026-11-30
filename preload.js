@@ -15,5 +15,5 @@ contextBridge.exposeInMainWorld('bridge', {
   installUpdate: () => ipcRenderer.invoke('update:install'),
   onUpdate: (cb) => ipcRenderer.on('update', (_e, info) => cb(info)),
   onArrow:(cb) => ipcRenderer.on('arrow', (_e, x) => cb(x)),
-  onShown: (cb) => ipcRenderer.on('shown', () => cb())
+  onShown: (cb) => ipcRenderer.on('shown', (_e, quick) => cb(quick))
 });
