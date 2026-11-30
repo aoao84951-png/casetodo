@@ -1,5 +1,5 @@
 // 할 일 — 메뉴바 앱 (Electron 메인 프로세스)
-const { app, BrowserWindow, Tray, Menu, ipcMain, globalShortcut, screen, nativeImage, nativeTheme, dialog, shell } = require('electron');
+const { app, BrowserWindow, Tray, Menu, ipcMain, globalShortcut, screen, nativeImage, dialog, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const updater = require('./updater');
@@ -82,10 +82,11 @@ function toggle(fromTray) {
 }
 
 /* ---------- 메뉴바 아이콘 ---------- */
-// 색이 들어간 아이콘이라 macOS가 자동으로 색을 바꿔 주지 않는다. 다크 모드에 맞춰 직접 고른다.
+// 템플릿 이미지: macOS가 메뉴바 밝기에 맞춰 검정/흰색으로 자동으로 칠한다.
 function trayIcon() {
-  const name = nativeTheme.shouldUseDarkColors ? 'trayDark.png' : 'trayLight.png';
-  return nativeImage.createFromPath(path.join(__dirname, 'assets', name));
+  const img = nativeImage.createFromPath(path.join(__dirname, 'assets', 'trayTemplate.png'));
+  img.setTemplateImage(true);
+  return img;
 }
 
 function trayMenu() {
@@ -106,7 +107,6 @@ function createTray() {
   tray = new Tray(trayIcon());
   tray.setToolTip('할 일');
   tray.on('click', () => toggle(true));
-  nativeTheme.on('updated', () => { if (tray) tray.setImage(trayIcon()); });
   tray.on('right-click', () => { hide(); tray.popUpContextMenu(trayMenu()); });
 }
 

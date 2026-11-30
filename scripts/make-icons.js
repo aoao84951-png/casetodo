@@ -1,26 +1,21 @@
 // 앱 아이콘과 메뉴바 아이콘 PNG를 만든다:  npm run icons
-// 모양: 두 줄 리스트 (주황 동그라미 + 줄)
+// 모양: 동글 체크 (동그라미 + 체크)
 const { app, BrowserWindow } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
-// 메뉴바용: 두 줄 리스트, 주황 동그라미. 줄 색만 밝은/어두운 메뉴바용으로 두 벌.
-const O = '#f0961c';
-const tray = (line) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-  <circle cx="6.5" cy="8" r="3.1" fill="${O}"/>
-  <path d="M5.2 8l1 1 1.7-1.8" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="6.5" cy="16" r="2.4" fill="none" stroke="${O}" stroke-width="1.7"/>
-  <path d="M12 8h7.5M12 16h7.5" stroke="${line}" stroke-width="2" stroke-linecap="round"/>
+// 메뉴바용: 검정 + 투명 (macOS가 밝기에 맞춰 자동으로 색을 바꾼다)
+const TRAY = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="8.6" fill="none" stroke="#000" stroke-width="2"/>
+  <path d="M8.2 12.3l2.6 2.6 5-5.2" fill="none" stroke="#000" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`;
 
-// 앱 아이콘: 흰 둥근 네모 위에 같은 두 줄 리스트
+// 앱 아이콘: 흰 둥근 네모 위에 주황 동그라미와 흰 체크
 const APP = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
   <defs><filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="18" stdDeviation="24" flood-color="#000" flood-opacity=".22"/></filter></defs>
   <rect x="100" y="90" width="824" height="824" rx="185" fill="#fff" filter="url(#sh)"/>
-  <circle cx="352" cy="392" r="88" fill="${O}"/>
-  <path d="M313 393l29 29 50-52" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="352" cy="616" r="70" fill="none" stroke="${O}" stroke-width="44"/>
-  <path d="M520 392h220M520 616h220" stroke="#c7c7cc" stroke-width="56" stroke-linecap="round"/>
+  <circle cx="512" cy="502" r="250" fill="#f0961c"/>
+  <path d="M402 509l78 78 150-156" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`;
 
 const render = (svg, size) => `new Promise((ok) => {
@@ -36,10 +31,8 @@ app.whenReady().then(async () => {
   const root = path.join(__dirname, '..');
   const out = [
     ['build/icon.png', APP, 1024],
-    ['assets/trayLight.png', tray('#1d1d1f'), 18],
-    ['assets/trayLight@2x.png', tray('#1d1d1f'), 36],
-    ['assets/trayDark.png', tray('#f5f5f7'), 18],
-    ['assets/trayDark@2x.png', tray('#f5f5f7'), 36]
+    ['assets/trayTemplate.png', TRAY, 18],
+    ['assets/trayTemplate@2x.png', TRAY, 36]
   ];
   for (const [file, svg, size] of out) {
     const url = await w.webContents.executeJavaScript(render(svg, size));
