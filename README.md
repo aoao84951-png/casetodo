@@ -5,6 +5,7 @@
 - 의뢰인별 묶음, 기한(오늘/내일/모레/날짜), 메모, 부분 취소선(⌘⇧X)
 - 오늘까지 해야 할 일 개수가 메뉴바 아이콘 옆에 숫자로 표시
 - **⌥⇧Space** 로 어디서든 열고 닫기
+- 새 버전이 나오면 창 위에 알림이 뜨고, **업데이트** 버튼 한 번으로 바꿔 설치 (할 일은 그대로)
 - 데이터는 내 맥에만 저장 (`~/Library/Application Support/CaseTodo/data.json`), 백업 파일 내보내기/불러오기 지원
 
 ## 설치
@@ -56,7 +57,7 @@ npm run dist
 
 ### 새 버전 배포
 
-`package.json` 의 `version` 을 올리고 같은 번호로 태그를 올리면, GitHub Actions가 dmg를 빌드해서 Releases에 올립니다.
+`package.json` 의 `version` 을 올리고 같은 번호로 태그를 올리면, GitHub Actions가 dmg를 빌드해서 Releases에 올립니다. 설치된 앱은 6시간마다(그리고 켤 때) 새 릴리스를 확인해서 알려 줍니다.
 
 ```bash
 git tag v1.0.1 && git push origin v1.0.1

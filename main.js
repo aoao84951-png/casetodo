@@ -2,6 +2,7 @@
 const { app, BrowserWindow, Tray, Menu, ipcMain, globalShortcut, screen, nativeImage, dialog, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');
+const updater = require('./updater');
 
 const W = 400, H = 580;
 const SHORTCUT = 'Alt+Shift+Space';
@@ -87,6 +88,7 @@ function trayIcon() {
 function trayMenu() {
   return Menu.buildFromTemplate([
     { label: '열기', click: () => show() },
+    ...(updater.available() ? [{ label: `새 버전 ${updater.available().version}로 업데이트`, click: () => updater.install() }] : []),
     { type: 'separator' },
     { label: '로그인 시 자동 실행', type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin,
       click: (m) => app.setLoginItemSettings({ openAtLogin: m.checked }) },
@@ -128,6 +130,9 @@ ipcMain.on('tray:update', (_e, { hot, open }) => {
   tray.setToolTip(`남은 할 일 ${open}개, 오늘까지 ${hot}개`);
 });
 ipcMain.on('win:hide', () => hide());
+ipcMain.handle('app:version', () => app.getVersion());
+ipcMain.handle('update:check', async () => { const r = await updater.check(); return r; });
+ipcMain.handle('update:install', () => updater.install());
 ipcMain.on('app:quit', () => app.quit());
 ipcMain.handle('login:get', () => app.getLoginItemSettings().openAtLogin);
 ipcMain.handle('login:set', (_e, on) => { app.setLoginItemSettings({ openAtLogin: !!on }); return app.getLoginItemSettings().openAtLogin; });
@@ -163,6 +168,9 @@ app.whenReady().then(() => {
   createWindow();
   createTray();
   globalShortcut.register(SHORTCUT, () => toggle(false));
+  // 새 버전 확인: 시작 10초 뒤, 그다음 6시간마다
+  const autoCheck = () => updater.check().then((r) => { if (r.version) win.webContents.send('update', r); }).catch(() => {});
+  if (app.isPackaged) { setTimeout(autoCheck, 10000); setInterval(autoCheck, 6 * 3600 * 1000); }
   // 처음 실행하면 한 번 열어서 어디 있는지 보여주기
   if (!fs.existsSync(dataFile())) win.webContents.once('did-finish-load', () => setTimeout(show, 300));
 });

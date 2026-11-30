@@ -10,6 +10,10 @@ contextBridge.exposeInMainWorld('bridge', {
   setLogin: (on) => ipcRenderer.invoke('login:set', on),
   exportBackup: (json) => ipcRenderer.invoke('backup:export', json),
   importBackup: () => ipcRenderer.invoke('backup:import'),
-  onArrow: (cb) => ipcRenderer.on('arrow', (_e, x) => cb(x)),
+  getVersion: () => ipcRenderer.invoke('app:version'),
+  checkUpdate: () => ipcRenderer.invoke('update:check'),
+  installUpdate: () => ipcRenderer.invoke('update:install'),
+  onUpdate: (cb) => ipcRenderer.on('update', (_e, info) => cb(info)),
+  onArrow:(cb) => ipcRenderer.on('arrow', (_e, x) => cb(x)),
   onShown: (cb) => ipcRenderer.on('shown', () => cb())
 });
