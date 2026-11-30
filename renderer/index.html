@@ -9,7 +9,7 @@
 /* 조용한 업무용 메모. 의뢰인별로 묶인 체크리스트 한 장. 주황 #f0961c. */
 :root{color-scheme:light dark;
 --bg:light-dark(#fff,#1c1b1a);--fill:light-dark(#f6f5f3,#2a2927);--sep:light-dark(#ebe9e6,#363431);
---ink:light-dark(#1c1917,#f3f1ee);--gray:light-dark(#a8a29e,#8f8984);--acc:#f0961c;--red:light-dark(#e5484d,#ff6b6b)}
+--ink:light-dark(#1c1917,#f3f1ee);--gray:light-dark(#a8a29e,#8f8984);--acc:#f0961c;--red:light-dark(#e5484d,#ff6b6b);--edge:light-dark(rgb(0 0 0/.22),rgb(255 255 255/.16))}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:13.5px/1.45 -apple-system,"Apple SD Gothic Neo",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;user-select:none}
@@ -25,8 +25,10 @@ input:focus-visible,textarea:focus-visible{outline:0}
 .wrap{max-width:720px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
 header{display:flex;align-items:center;gap:8px;padding:14px 14px 6px 18px;position:sticky;top:0;background:var(--bg);z-index:5}
 html.pop,html.pop body{background:transparent;overflow:hidden}
-html.pop .wrap{margin:9px 7px 7px;height:calc(100vh - 16px);min-height:0;overflow:auto;background:var(--bg);border-radius:12px;box-shadow:0 0 0 .5px rgb(0 0 0/.18),0 6px 18px rgb(0 0 0/.18);max-width:none;position:relative}
-html.pop body::before{content:"";position:fixed;top:3px;left:var(--ax,50%);width:14px;height:14px;background:var(--bg);transform:translateX(-50%) rotate(45deg);border-radius:2px;box-shadow:-.5px -.5px 0 rgb(0 0 0/.15);z-index:1}
+html.pop .wrap{margin:10px 1px 1px;height:calc(100vh - 11px);min-height:0;overflow:auto;background:var(--bg);border-radius:12px;box-shadow:0 0 0 .5px var(--edge);max-width:none;position:relative}
+.arrow{display:none}
+html.pop .arrow{display:block;position:fixed;top:0;left:var(--ax,50%);transform:translateX(-50%);width:30px;height:11px;z-index:6;overflow:visible;pointer-events:none}
+.arrow .af{fill:var(--bg)}.arrow .as{fill:none;stroke:var(--edge);stroke-width:.5}
 html.pop header{border-radius:12px 12px 0 0}
 .wrap::-webkit-scrollbar{width:9px}.wrap::-webkit-scrollbar-track{background:transparent}.wrap::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ink) 18%,transparent);border-radius:9px;border:3px solid transparent;background-clip:content-box}
 h1{font-size:15px;font-weight:700;margin:0;flex:1;white-space:nowrap}
@@ -147,7 +149,7 @@ li+li.ed{border-top-color:color-mix(in srgb,var(--acc) 55%,var(--sep))}
 .empty{padding:40px 24px;text-align:center;color:var(--gray);font-size:13px;line-height:1.7}
 footer{display:flex;gap:14px;padding:10px 18px 14px;font-size:12px;color:var(--gray)}
 footer button:hover{color:var(--ink)}
-.panel{position:fixed;inset:9px 7px 7px;border-radius:12px;background:rgb(0 0 0/.25);display:grid;place-items:start center;padding:46px 12px 12px;z-index:20}
+.panel{position:fixed;inset:10px 1px 1px;border-radius:12px;background:rgb(0 0 0/.25);display:grid;place-items:start center;padding:46px 12px 12px;z-index:20}
 .panel[hidden]{display:none}
 .sheet{background:var(--bg);border-radius:12px;width:min(480px,100%);max-height:calc(100vh - 80px);overflow:auto;padding:14px 16px;box-shadow:0 14px 40px rgb(0 0 0/.2)}
 .sheet h2{font-size:14.5px;font-weight:700;margin:0 0 4px}
@@ -172,6 +174,7 @@ footer button:hover{color:var(--ink)}
 </style>
 </head>
 <body>
+<svg class="arrow" viewBox="0 0 30 11" aria-hidden="true"><path class="af" d="M0 11.5V9.75C7 9.75 10.4 2.1 13.2 .95Q15 .2 16.8 .95C19.6 2.1 23 9.75 30 9.75V11.5Z"/><path class="as" d="M0 9.75C7 9.75 10.4 2.1 13.2 .95Q15 .2 16.8 .95C19.6 2.1 23 9.75 30 9.75"/></svg>
 <div class="wrap" id="wrap">
   <header>
     <h1>사건 할 일</h1><span id="cnt"></span>

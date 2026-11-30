@@ -38,7 +38,7 @@ function writeData(json) {
 /* ---------- 창 ---------- */
 function createWindow() {
   win = new BrowserWindow({
-    width: W, height: H, show: false, frame: false, transparent: true, hasShadow: false,
+    width: W, height: H, show: false, frame: false, transparent: true, hasShadow: true,
     resizable: false, movable: false, minimizable: false, maximizable: false, fullscreenable: false,
     skipTaskbar: true, alwaysOnTop: true, backgroundColor: '#00000000',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, spellcheck: false }
@@ -69,6 +69,8 @@ function show(quick) {
   app.focus({ steal: true });
   win.show();
   win.focus();
+  // 투명 창의 그림자는 그려진 모양을 따라 macOS가 계산한다. 화면이 그려진 뒤 다시 계산.
+  if (win.invalidateShadow) setTimeout(() => { try { win.invalidateShadow(); } catch (e) {} }, 60);
   win.webContents.send('shown', !!quick);
 }
 
