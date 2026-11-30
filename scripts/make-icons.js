@@ -4,10 +4,10 @@ const { app, BrowserWindow } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
-// 메뉴바용: 검정 + 투명 (macOS가 밝기에 맞춰 자동으로 색을 바꾼다)
+// 메뉴바용: 주황 동그라미 + 흰 체크 (색이 그림 안에서 끝나서 밝은/어두운 메뉴바 모두 잘 보임)
 const TRAY = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-  <circle cx="12" cy="12" r="8.6" fill="none" stroke="#000" stroke-width="2"/>
-  <path d="M8.2 12.3l2.6 2.6 5-5.2" fill="none" stroke="#000" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="12" cy="12" r="9.2" fill="#f0961c"/>
+  <path d="M8.2 12.3l2.6 2.6 5-5.2" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`;
 
 // 앱 아이콘: 흰 둥근 네모 위에 주황 동그라미와 흰 체크
@@ -31,8 +31,8 @@ app.whenReady().then(async () => {
   const root = path.join(__dirname, '..');
   const out = [
     ['build/icon.png', APP, 1024],
-    ['assets/trayTemplate.png', TRAY, 18],
-    ['assets/trayTemplate@2x.png', TRAY, 36]
+    ['assets/tray.png', TRAY, 18],
+    ['assets/tray@2x.png', TRAY, 36]
   ];
   for (const [file, svg, size] of out) {
     const url = await w.webContents.executeJavaScript(render(svg, size));

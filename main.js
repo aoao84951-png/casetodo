@@ -82,11 +82,9 @@ function toggle(fromTray) {
 }
 
 /* ---------- 메뉴바 아이콘 ---------- */
-// 템플릿 이미지: macOS가 메뉴바 밝기에 맞춰 검정/흰색으로 자동으로 칠한다.
+// 색이 들어간 아이콘(주황 동그라미 + 흰 체크). 템플릿이 아니라서 색이 그대로 보인다.
 function trayIcon() {
-  const img = nativeImage.createFromPath(path.join(__dirname, 'assets', 'trayTemplate.png'));
-  img.setTemplateImage(true);
-  return img;
+  return nativeImage.createFromPath(path.join(__dirname, 'assets', 'tray.png'));
 }
 
 function trayMenu() {
