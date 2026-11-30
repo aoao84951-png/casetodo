@@ -1,0 +1,51 @@
+{
+  "name": "casetodo",
+  "productName": "CaseTodo",
+  "version": "1.0.0",
+  "description": "의뢰인별로 묶어 보는 메뉴바 할 일 앱",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "icons": "electron scripts/make-icons.js",
+    "dist": "electron-builder --mac --arm64 --x64 --publish never",
+    "dist:local": "electron-builder --mac --arm64 --x64 --publish never -c.directories.output=$HOME/Library/Caches/casetodo-dist"
+  },
+  "build": {
+    "appId": "com.casetodo.app",
+    "productName": "CaseTodo",
+    "artifactName": "CaseTodo-${version}-${arch}.${ext}",
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**",
+      "assets/**",
+      "package.json"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.png",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "extendInfo": {
+        "LSUIElement": true,
+        "CFBundleDisplayName": "사건 할 일"
+      }
+    },
+    "dmg": {
+      "title": "사건 할 일"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  }
+}
